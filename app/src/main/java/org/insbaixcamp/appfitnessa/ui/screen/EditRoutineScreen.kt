@@ -1,6 +1,5 @@
 package org.insbaixcamp.appfitnessa.ui.screen
 
-import android.content.SharedPreferences
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview

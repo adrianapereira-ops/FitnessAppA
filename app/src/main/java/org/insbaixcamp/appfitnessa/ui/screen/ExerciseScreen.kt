@@ -18,6 +18,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +36,7 @@ import org.insbaixcamp.appfitnessa.vm.ExerciseViewModel
 fun ExerciseScreen(exerciseViewModel: ExerciseViewModel = viewModel()) {
     val isInInspectionMode = LocalInspectionMode.current
 
-    var cercaTmp by remember { mutableStateOf("") }
+    var cercaTmp by rememberSaveable { mutableStateOf("") }
 
     val exercises = if (isInInspectionMode) {
         getPreviewExercises().filter { it.name.contains(cercaTmp, ignoreCase = true) }

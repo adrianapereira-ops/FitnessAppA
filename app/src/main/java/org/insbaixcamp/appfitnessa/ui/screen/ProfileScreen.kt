@@ -28,8 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.insbaixcamp.appfitnessa.R
-import java.util.Calendar
-import java.util.TimeZone
+import org.insbaixcamp.appfitnessa.tools.DateUtils
 
 @Composable
 fun ProfileScreen(
@@ -70,7 +69,7 @@ fun ProfileScreen(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    ProfileValue(Modifier.weight(1f), "Edat", "${calcularEdat(dataNaixement)} anys")
+                    ProfileValue(Modifier.weight(1f), "Edat", "${DateUtils.calcularEdat(dataNaixement)} anys")
                     ProfileValue(Modifier.weight(1f), "Gènere", genere)
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -104,18 +103,4 @@ private fun ProfileSection(title: String, value: String) {
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Text(value, Modifier.padding(16.dp))
     }
-}
-
-private fun calcularEdat(dataNaixement: Long): Int {
-    if (dataNaixement <= 0L || dataNaixement > System.currentTimeMillis()) return 0
-    val calNaixement = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        timeInMillis = dataNaixement
-    }
-    val avui = Calendar.getInstance()
-    var edat = avui.get(Calendar.YEAR) - calNaixement.get(Calendar.YEAR)
-    val encaraNoEsAniversari = avui.get(Calendar.MONTH) < calNaixement.get(Calendar.MONTH) ||
-        (avui.get(Calendar.MONTH) == calNaixement.get(Calendar.MONTH) &&
-            avui.get(Calendar.DAY_OF_MONTH) < calNaixement.get(Calendar.DAY_OF_MONTH))
-    if (encaraNoEsAniversari) edat--
-    return edat.coerceAtLeast(0)
 }

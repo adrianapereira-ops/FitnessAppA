@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +46,7 @@ fun WeightTrackingScreen(
     weightTrackingList: List<WeightTracking>,
     onWeightAdded: (Double, WeightTracking) -> Unit
 ) {
-    var pesNouText by remember { mutableStateOf("") }
+    var pesNouText by rememberSaveable { mutableStateOf("") }
     var errorPes by remember { mutableStateOf<String?>(null) }
     val imc = CalcularIMC.calcularIMC(pesActual, alçada)
     val locale = LocalConfiguration.current.locales[0]

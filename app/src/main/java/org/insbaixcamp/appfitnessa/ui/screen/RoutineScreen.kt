@@ -20,8 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import org.insbaixcamp.appfitnessa.ui.theme.AppFitnessATheme
 
 @Composable
-fun RoutineScreen(routineList: MutableList<String> = remember { mutableListOf() }) {
-    var mostraDialog by remember { mutableStateOf(false) }
-    var routineNova by remember { mutableStateOf("") }
+fun RoutineScreen(routineList: MutableList<String> = remember { mutableStateListOf() }) {
+    var mostraDialog by rememberSaveable { mutableStateOf(false) }
+    var routineNova by rememberSaveable { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),

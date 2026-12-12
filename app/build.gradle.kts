@@ -1,7 +1,14 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.google.gms.google.services)
+    alias(libs.plugins.google.gms.google.services) apply false
+}
+
+// Firebase només es configura si hi ha el fitxer google-services.json.
+// Sense el fitxer, el projecte compila igualment però sense inici de sessió.
+val googleServicesFile = file("google-services.json")
+if (googleServicesFile.exists() && googleServicesFile.length() > 0L) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 android {

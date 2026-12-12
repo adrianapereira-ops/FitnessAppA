@@ -27,11 +27,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import org.insbaixcamp.appfitnessa.model.WeightTracking
 import org.insbaixcamp.appfitnessa.ui.screen.EditProfileScreen
@@ -42,20 +46,30 @@ import org.insbaixcamp.appfitnessa.ui.screen.WeightTrackingScreen
 import org.insbaixcamp.appfitnessa.ui.theme.AppFitnessATheme
 
 class MainActivity : ComponentActivity() {
-    private lateinit var auth: FirebaseAuth
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val TAG = "MainActivity"
+        iniciarSessioAnonima()
+        setContent {
+            AppFitnessATheme {
+                FitnessApp()
+            }
+        }
+    }
 
-        auth = FirebaseAuth.getInstance()
+    private fun iniciarSessioAnonima() {
+        // Sense google-services.json Firebase no està configurat i getInstance() tancaria l'app
+        if (FirebaseApp.getApps(this).isEmpty()) {
+            Log.w(TAG, "Firebase no configurat: falta google-services.json")
+            return
+        }
+
+        val auth = FirebaseAuth.getInstance()
         auth.signInAnonymously()
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     // Sign in success, update UI with the signed-in user's information
                     Log.d(TAG, "signInAnonymously:success")
-                    val user = auth.currentUser
                 } else {
                     // If sign in fails, display a message to the user.
                     Log.w(TAG, "signInAnonymously:failure", task.exception)
@@ -66,13 +80,27 @@ class MainActivity : ComponentActivity() {
                     ).show()
                 }
             }
-        setContent {
-            AppFitnessATheme {
-                FitnessApp()
-            }
-        }
+    }
+
+    private companion object {
+        const val TAG = "MainActivity"
     }
 }
+
+// Permeten conservar les llistes quan es gira la pantalla
+private val weightTrackingListSaver = listSaver<SnapshotStateList<WeightTracking>, Any>(
+    save = { llista -> llista.flatMap { listOf(it.data, it.pes) } },
+    restore = { valors ->
+        valors.chunked(2)
+            .map { (data, pes) -> WeightTracking(data as Long, pes as Double) }
+            .toMutableStateList()
+    }
+)
+
+private val routineListSaver = listSaver<SnapshotStateList<String>, String>(
+    save = { it.toList() },
+    restore = { it.toMutableStateList() }
+)
 
 enum class Screen(val label: String, val icon: ImageVector) {
     PROFILE("Perfil", Icons.Default.Person),
@@ -84,21 +112,21 @@ enum class Screen(val label: String, val icon: ImageVector) {
 @SuppressLint("ViewModelConstructorInComposable")
 @Composable
 fun FitnessApp() {
-    var currentScreen by remember { mutableStateOf(Screen.PROFILE) }
+    var currentScreen by rememberSaveable { mutableStateOf(Screen.PROFILE) }
 
-    var nom: String by remember { mutableStateOf("Laia Soler") }
-    var email: String by remember { mutableStateOf("laia.soler@exemple.com") }
-    var dataNaixement: Long by remember { mutableLongStateOf(915148800000L) }
-    var genere: String by remember { mutableStateOf("Dona") }
-    var alçada: Int by remember { mutableIntStateOf(170) }
-    var pes: Double by remember { mutableDoubleStateOf(60.0) }
-    var pesObjectiu: Double by remember { mutableDoubleStateOf(60.0) }
-    var objectiu: String by remember { mutableStateOf("Guanyar massa muscular") }
-    var nivellActivitat: String by remember { mutableStateOf("Moderat") }
-    var editant: Boolean by remember { mutableStateOf(false) }
+    var nom: String by rememberSaveable { mutableStateOf("Laia Soler") }
+    var email: String by rememberSaveable { mutableStateOf("laia.soler@exemple.com") }
+    var dataNaixement: Long by rememberSaveable { mutableLongStateOf(915148800000L) }
+    var genere: String by rememberSaveable { mutableStateOf("Femení") }
+    var alçada: Int by rememberSaveable { mutableIntStateOf(170) }
+    var pes: Double by rememberSaveable { mutableDoubleStateOf(60.0) }
+    var pesObjectiu: Double by rememberSaveable { mutableDoubleStateOf(60.0) }
+    var objectiu: String by rememberSaveable { mutableStateOf("Guanyar massa muscular") }
+    var nivellActivitat: String by rememberSaveable { mutableStateOf("Moderat") }
+    var editant: Boolean by rememberSaveable { mutableStateOf(false) }
 
-    val weightTrackingList = remember { mutableStateListOf<WeightTracking>() }
-    val routineList = remember { mutableStateListOf<String>() }
+    val weightTrackingList = rememberSaveable(saver = weightTrackingListSaver) { mutableStateListOf() }
+    val routineList = rememberSaveable(saver = routineListSaver) { mutableStateListOf() }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

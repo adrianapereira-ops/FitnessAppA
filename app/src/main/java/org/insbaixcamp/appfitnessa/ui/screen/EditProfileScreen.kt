@@ -21,7 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,16 +48,16 @@ fun EditProfileScreen(
     guardar: (String, String, Long, String, Int, Double, Double, String, String) -> Unit,
     cancelar: () -> Unit = {}
 ) {
-    var nomNou: String by remember { mutableStateOf(nom) }
-    var emailNou: String by remember { mutableStateOf(email) }
-    var dataNaixementNou: Long by remember { mutableLongStateOf(dataNaixement) }
-    var genereNou: String by remember { mutableStateOf(genere) }
-    var alçadaNou: String by remember { mutableStateOf(alçada.toString()) }
-    var pesNou: String by remember { mutableStateOf(pes.toString()) }
-    var pesObjectiuNou: String by remember { mutableStateOf(pesObjectiu.toString()) }
-    var objectiuNou: String by remember { mutableStateOf(objectiu) }
-    var nivellActivitatNou: String by remember { mutableStateOf(nivellActivitat) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var nomNou: String by rememberSaveable { mutableStateOf(nom) }
+    var emailNou: String by rememberSaveable { mutableStateOf(email) }
+    var dataNaixementNou: Long by rememberSaveable { mutableLongStateOf(dataNaixement) }
+    var genereNou: String by rememberSaveable { mutableStateOf(genere) }
+    var alçadaNou: String by rememberSaveable { mutableStateOf(alçada.toString()) }
+    var pesNou: String by rememberSaveable { mutableStateOf(pes.toString()) }
+    var pesObjectiuNou: String by rememberSaveable { mutableStateOf(pesObjectiu.toString()) }
+    var objectiuNou: String by rememberSaveable { mutableStateOf(objectiu) }
+    var nivellActivitatNou: String by rememberSaveable { mutableStateOf(nivellActivitat) }
+    var errorText by rememberSaveable { mutableStateOf<String?>(null) }
 
     val opcionsGenere = listOf("Masculí", "Femení", "Prefereixo no dir-ho")
     val opcionsObjectiu = listOf("Guanyar massa muscular", "Reduir pes", "Mantenir el meu pes")

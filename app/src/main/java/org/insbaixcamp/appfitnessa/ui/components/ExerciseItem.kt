@@ -21,8 +21,6 @@ import coil.compose.AsyncImage
 import org.insbaixcamp.appfitnessa.R
 import org.insbaixcamp.appfitnessa.model.Exercise
 import org.insbaixcamp.appfitnessa.ui.theme.AppFitnessATheme
-import java.util.Locale
-import java.util.Locale.getDefault
 import androidx.compose.ui.platform.LocalLocale
 
 @Composable
