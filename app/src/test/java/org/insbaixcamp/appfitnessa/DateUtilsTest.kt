@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
+import java.util.TimeZone
 
 class DateUtilsTest {
 
@@ -37,5 +38,41 @@ class DateUtilsTest {
         }
         val edat = DateUtils.calcularEdat(calFutur.timeInMillis)
         assertEquals(0, edat)
+    }
+
+    @Test
+    fun calcularEdat_aniversariAvui_comptaLAnyComplet() {
+        // Arrange
+        val dataNaixement = dataFaAnys(anys = 20, diesDeDiferencia = 0)
+
+        // Act
+        val edat = DateUtils.calcularEdat(dataNaixement)
+
+        // Assert
+        assertEquals(20, edat)
+    }
+
+    @Test
+    fun calcularEdat_aniversariDema_encaraNoComptaLAny() {
+        // Arrange
+        val dataNaixement = dataFaAnys(anys = 20, diesDeDiferencia = 1)
+
+        // Act
+        val edat = DateUtils.calcularEdat(dataNaixement)
+
+        // Assert
+        assertEquals(19, edat)
+    }
+
+    // La data de naixement es desa a mitjanit UTC, igual que fa el calendari de l'app
+    private fun dataFaAnys(anys: Int, diesDeDiferencia: Int): Long {
+        val dia = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_MONTH, diesDeDiferencia)
+            add(Calendar.YEAR, -anys)
+        }
+        return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(dia.get(Calendar.YEAR), dia.get(Calendar.MONTH), dia.get(Calendar.DAY_OF_MONTH))
+        }.timeInMillis
     }
 }
