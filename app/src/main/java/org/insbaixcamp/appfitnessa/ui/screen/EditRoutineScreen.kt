@@ -7,7 +7,7 @@ import org.insbaixcamp.appfitnessa.ui.theme.AppFitnessATheme
 
 @Composable
 fun EditRoutineScreen() {
-    Column(){
+    Column {
         //LazyColumn d'exercicis
 
         //Dialog per afegir exercici

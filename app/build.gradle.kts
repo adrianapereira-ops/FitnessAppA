@@ -44,28 +44,24 @@ android {
 }
 
 dependencies {
-    implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
-    implementation("com.google.firebase:firebase-auth")
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
 
 
     // Retrofit: peticions HTTP
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation(libs.retrofit)
 
     // Gson: conversió de JSON a Kotlin
-    implementation(
-        "com.squareup.retrofit2:converter-gson:2.11.0"
-    )
+    implementation(libs.retrofit.converter.gson)
 
     // Coil: carregar imatges amb Compose
-    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation(libs.coil.compose)
 
     // Coil: mostrar GIF animats
-    implementation("io.coil-kt:coil-gif:2.7.0")
+    implementation(libs.coil.gif)
 
     // ViewModel per a Compose
-    implementation(
-        "androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7"
-    )
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
