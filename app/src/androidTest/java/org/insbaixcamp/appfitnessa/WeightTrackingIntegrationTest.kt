@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.insbaixcamp.appfitnessa.model.WeightTracking
 import org.insbaixcamp.appfitnessa.ui.screen.WeightTrackingScreen
@@ -30,6 +31,57 @@ class WeightTrackingIntegrationTest {
 
     @Test
     fun afegirNouPes_actualitzaPesActualIAfagaUnRegistre() {
+        mostrarPantallaDePes()
+
+        // Comprovar pes actual inicial
+        composeTestRule.onNodeWithTag("current_weight").assertTextEquals(pesFormatat(60.0))
+
+        // Introduir un nou pes
+        composeTestRule.onNodeWithText("Pes en kg").performTextClearance()
+        composeTestRule.onNodeWithText("Pes en kg").performTextInput("62.5")
+
+        // Fer clic al botó Guardar pes
+        composeTestRule.onNodeWithText("Guardar pes").performClick()
+        // Verificar que el pes actual s'ha actualitzat
+        composeTestRule
+            .onNodeWithTag("current_weight")
+            .assertIsDisplayed()
+            .assertTextEquals(pesFormatat(62.5))
+
+        // Verificar que s'ha afegit un registre
+        composeTestRule
+            .onNodeWithTag("weight_history_item")
+            .assertIsDisplayed()
+            .assertTextEquals("62.5 kg")
+    }
+
+    @Test
+    fun guardarPes_recalculaIMC() {
+        mostrarPantallaDePes()
+        // 60 kg i 170 cm: 60 / 1.70² = 20.76
+        composeTestRule.onNodeWithTag("resultat_imc").assertTextEquals(decimal(20.8))
+
+        composeTestRule.onNodeWithTag("camp_pes").performTextReplacement("80")
+        composeTestRule.onNodeWithText("Guardar pes").performClick()
+
+        // 80 kg i 170 cm: 80 / 1.70² = 27.68
+        composeTestRule.onNodeWithTag("resultat_imc").assertTextEquals(decimal(27.7))
+    }
+
+    @Test
+    fun guardarPesNoValid_mostraErrorINoCanviaElPes() {
+        mostrarPantallaDePes()
+
+        composeTestRule.onNodeWithTag("camp_pes").performTextReplacement("0")
+        composeTestRule.onNodeWithText("Guardar pes").performClick()
+
+        composeTestRule.onNodeWithText("Introdueix un pes entre 1 i 500 kg.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("current_weight").assertTextEquals(pesFormatat(60.0))
+        composeTestRule.onNodeWithTag("weight_history_item").assertDoesNotExist()
+    }
+
+    // Mostra la pantalla amb un estat inicial de 60 kg, 170 cm i cap registre
+    private fun mostrarPantallaDePes() {
         composeTestRule.setContent {
             var pes by remember { mutableDoubleStateOf(60.0) }
             val registres = remember { mutableStateListOf<WeightTracking>() }
@@ -46,29 +98,10 @@ class WeightTrackingIntegrationTest {
                 )
             }
         }
-
-        // Comprovar pes actual inicial
-        composeTestRule.onNodeWithTag("current_weight").assertTextEquals(pesFormatat(60.0))
-
-        // Introduir un nou pes
-        composeTestRule.onNodeWithText("Pes en kg").performTextClearance()
-        composeTestRule.onNodeWithText("Pes en kg").performTextInput("62.5")
-
-        // Fer clic al botó Guardar pes
-        composeTestRule.onNodeWithText("Guardar pes").performClick()
-// Verificar que el pes actual s'ha actualitzat
-        composeTestRule
-            .onNodeWithTag("current_weight")
-            .assertIsDisplayed()
-            .assertTextEquals(pesFormatat(62.5))
-
-// Verificar que s'ha afegit un registre
-        composeTestRule
-            .onNodeWithTag("weight_history_item")
-            .assertIsDisplayed()
-            .assertTextEquals("62.5 kg")
     }
 
-    // El pes actual es mostra amb el format decimal de l'idioma del dispositiu
-    private fun pesFormatat(pes: Double) = String.format(Locale.getDefault(), "%.1f kg", pes)
+    // L'app mostra els decimals amb el format de l'idioma del dispositiu
+    private fun decimal(valor: Double) = String.format(Locale.getDefault(), "%.1f", valor)
+
+    private fun pesFormatat(pes: Double) = "${decimal(pes)} kg"
 }

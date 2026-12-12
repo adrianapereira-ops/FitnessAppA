@@ -4,8 +4,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.insbaixcamp.appfitnessa.ui.theme.AppFitnessATheme
 import org.junit.Rule
@@ -44,5 +46,24 @@ class FitnessAppNavigationTest {
         // Tornar a Perfil
         composeTestRule.onNode(hasText("Perfil") and hasClickAction()).performClick()
         composeTestRule.onNodeWithText("Laia Soler").assertIsDisplayed()
+    }
+
+    @Test
+    fun guardarPes_actualitzaElPesDelPerfil() {
+        composeTestRule.setContent {
+            AppFitnessATheme {
+                FitnessApp()
+            }
+        }
+        composeTestRule.onNodeWithText("60.0 kg").assertIsDisplayed()
+
+        // Registrar un pes nou a la pantalla de Pes
+        composeTestRule.onNode(hasText("Pes") and hasClickAction()).performClick()
+        composeTestRule.onNodeWithTag("camp_pes").performTextReplacement("62.5")
+        composeTestRule.onNodeWithText("Guardar pes").performClick()
+
+        // El perfil ha de mostrar el mateix pes
+        composeTestRule.onNode(hasText("Perfil") and hasClickAction()).performClick()
+        composeTestRule.onNodeWithText("62.5 kg").assertIsDisplayed()
     }
 }

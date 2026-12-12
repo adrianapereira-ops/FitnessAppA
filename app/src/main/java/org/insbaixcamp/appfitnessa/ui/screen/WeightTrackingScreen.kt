@@ -64,7 +64,12 @@ fun WeightTrackingScreen(
                     valueModifier = Modifier.testTag("current_weight")
                 )
                 WeightSummaryCard("Pes objectiu", pesObjectiu.toDisplayWeight(locale), Modifier.weight(1f))
-                WeightSummaryCard("IMC", String.format(locale, "%.1f", imc), Modifier.weight(1f))
+                WeightSummaryCard(
+                    label = "IMC",
+                    value = String.format(locale, "%.1f", imc),
+                    modifier = Modifier.weight(1f),
+                    valueModifier = Modifier.testTag("resultat_imc")
+                )
             }
         }
         item {
@@ -78,7 +83,7 @@ fun WeightTrackingScreen(
                     supportingText = { errorPes?.let { Text(it) } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag("camp_pes")
                 )
                 Button(
                     onClick = {
