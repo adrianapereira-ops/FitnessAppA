@@ -24,9 +24,7 @@ fun MenuDesplegable(
     onValorSeleccionat: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var desplegat by remember {
-        mutableStateOf(false)
-    }
+    var desplegat by remember { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(
         expanded = desplegat,
