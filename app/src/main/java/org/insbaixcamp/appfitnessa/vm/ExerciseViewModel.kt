@@ -5,6 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.insbaixcamp.appfitnessa.model.Exercise
 import org.insbaixcamp.appfitnessa.model.ExerciseApiClient
 import org.insbaixcamp.appfitnessa.model.ExerciseResponse
@@ -28,6 +32,17 @@ class ExerciseViewModel : ViewModel() {
     var hasNextPage by mutableStateOf(false)
         private set
 
+    // Text que l'usuari escriu al cercador
+    var cerca by mutableStateOf("")
+        private set
+
+    // Cerca que s'ha enviat a l'API
+    private var cercaActiva = ""
+    private var cercaJob: Job? = null
+
+    // Indica si la llista són els exemples que es mostren quan falla l'API
+    private var mostraExemples = false
+
     private var nextCursor: String? = null
     private var currentCall: Call<ExerciseResponse>? = null
 
@@ -35,10 +50,27 @@ class ExerciseViewModel : ViewModel() {
         loadExercises()
     }
 
+    // Cerca a l'API quan l'usuari deixa d'escriure
+    fun canviarCerca(text: String) {
+        cerca = text
+        cercaJob?.cancel()
+        cercaJob = viewModelScope.launch {
+            delay(ESPERA_CERCA_MS)
+            if (text.trim() != cercaActiva) loadExercises()
+        }
+    }
+
+    // Torna a provar l'última petició que ha fallat
+    fun reintentar() {
+        if (exercises.isEmpty() || mostraExemples) loadExercises() else loadMore()
+    }
+
     // Demana la primera pàgina
     fun loadExercises() {
         currentCall?.cancel()
         currentCall = null
+        cercaActiva = cerca.trim()
+        mostraExemples = false
         isLoading = false
         nextCursor = null
         hasNextPage = false
@@ -63,7 +95,7 @@ class ExerciseViewModel : ViewModel() {
         error = null
 
         val call = ExerciseApiClient.service
-            .getExercises(after = cursor)
+            .getExercises(after = cursor, name = cercaActiva.ifEmpty { null })
 
         currentCall = call
 
@@ -90,13 +122,8 @@ class ExerciseViewModel : ViewModel() {
                     nextCursor = body.meta.nextCursor
                     hasNextPage = body.meta.hasNextPage && nextCursor != null
                 } else {
-                    Log.w("ExerciseViewModel", "API failed or empty, falling back to mock exercises")
-                    nextCursor = null
-                    hasNextPage = false
-                    if (exercises.isEmpty()) {
-                        exercises = getMockExercises()
-                    }
-                    error = null
+                    Log.w("ExerciseViewModel", "API failed: HTTP ${response.code()}")
+                    gestionarError()
                 }
             }
 
@@ -109,17 +136,23 @@ class ExerciseViewModel : ViewModel() {
                 isLoading = false
                 currentCall = null
 
-                Log.e("ExerciseViewModel", "Failure: ${t.message}, falling back to mock exercises", t)
-                if (!call.isCanceled) {
-                    nextCursor = null
-                    hasNextPage = false
-                    if (exercises.isEmpty()) {
-                        exercises = getMockExercises()
-                    }
-                    error = null
-                }
+                Log.e("ExerciseViewModel", "Failure: ${t.message}", t)
+                if (!call.isCanceled) gestionarError()
             }
         })
+    }
+
+    // Avisa de l'error i, si no hi ha res carregat, mostra els exercicis d'exemple
+    private fun gestionarError() {
+        if (exercises.isEmpty()) {
+            mostraExemples = true
+            exercises = getMockExercises().filter {
+                it.name.contains(cercaActiva, ignoreCase = true)
+            }
+            error = "No s'han pogut carregar els exercicis. Es mostren exemples."
+        } else {
+            error = "No s'han pogut carregar més exercicis."
+        }
     }
 
     private fun getMockExercises(): List<Exercise> {
@@ -175,5 +208,9 @@ class ExerciseViewModel : ViewModel() {
     override fun onCleared() {
         currentCall?.cancel()
         currentCall = null
+    }
+
+    private companion object {
+        const val ESPERA_CERCA_MS = 400L
     }
 }

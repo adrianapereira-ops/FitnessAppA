@@ -9,7 +9,8 @@ interface ExerciseDbApi {
     @GET("api/v1/exercises")
     fun getExercises(
         @Query("limit") limit: Int = 25,
-        @Query("after") after: String? = null
+        @Query("after") after: String? = null,
+        @Query("name") name: String? = null
     ): Call<ExerciseResponse>
 
 }

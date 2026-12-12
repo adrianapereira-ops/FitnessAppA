@@ -2,6 +2,7 @@ package org.insbaixcamp.appfitnessa.ui.screen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,14 +13,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,14 +35,10 @@ import org.insbaixcamp.appfitnessa.vm.ExerciseViewModel
 fun ExerciseScreen(exerciseViewModel: ExerciseViewModel = viewModel()) {
     val isInInspectionMode = LocalInspectionMode.current
 
-    var cercaTmp by rememberSaveable { mutableStateOf("") }
-
     val exercises = if (isInInspectionMode) {
-        getPreviewExercises().filter { it.name.contains(cercaTmp, ignoreCase = true) }
+        getPreviewExercises()
     } else {
-        exerciseViewModel.exercises.filter {
-            it.name.contains(cercaTmp, ignoreCase = true)
-        }
+        exerciseViewModel.exercises
     }
 
     val listState = rememberLazyListState()
@@ -60,7 +55,7 @@ fun ExerciseScreen(exerciseViewModel: ExerciseViewModel = viewModel()) {
         }
     }
 
-    LaunchedEffect(nearEnd, isInInspectionMode) {
+    LaunchedEffect(nearEnd, exercises.size, isInInspectionMode) {
         if (!isInInspectionMode && nearEnd && !exerciseViewModel.isLoading && exerciseViewModel.error == null) {
             exerciseViewModel.loadMore()
         }
@@ -71,7 +66,7 @@ fun ExerciseScreen(exerciseViewModel: ExerciseViewModel = viewModel()) {
     val onRetry: () -> Unit = if (isInInspectionMode) {
         {}
     } else {
-        { exerciseViewModel.loadExercises() }
+        { exerciseViewModel.reintentar() }
     }
 
     Column(
@@ -79,8 +74,12 @@ fun ExerciseScreen(exerciseViewModel: ExerciseViewModel = viewModel()) {
     ) {
         OutlinedTextField(
             label = { Text("Cerca") },
-            value = cercaTmp,
-            onValueChange = { cercaTmp = it },
+            value = exerciseViewModel.cerca,
+            onValueChange = {
+                exerciseViewModel.canviarCerca(it)
+                listState.requestScrollToItem(0)
+            },
+            singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
@@ -91,6 +90,16 @@ fun ExerciseScreen(exerciseViewModel: ExerciseViewModel = viewModel()) {
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
             color = Color.Gray
         )
+
+        if (error != null && exercises.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = error, modifier = Modifier.weight(1f), color = Color.Red)
+                TextButton(onClick = onRetry) { Text("Reintentar") }
+            }
+        }
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when {
